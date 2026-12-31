@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Scarica Video Social — Versione Web (Hugging Face Spaces)
+Scarica Video Social — Versione Web (Streamlit Community Cloud)
 Incolla i link e scarica i video direttamente dal browser.
 Nessuna installazione richiesta: funziona da PC, Android, iPhone.
 """
@@ -103,7 +103,7 @@ def traduci_errore(msg: str) -> str:
 
 
 def percorso_ffmpeg():
-    """ffmpeg installato via packages.txt di HF Spaces."""
+    """ffmpeg installato via packages.txt di Streamlit Cloud."""
     exe = shutil.which("ffmpeg")
     if exe:
         return exe
@@ -118,7 +118,8 @@ def percorso_ffmpeg():
 
 
 def percorso_deno() -> str:
-    """Cerca l'eseguibile Deno (pacchetto pip o PATH di sistema)."""
+    """Cerca l'eseguibile Deno ovunque possa stare: pacchetto pip,
+    cartella bin del venv, PATH, percorsi tipici di Streamlit Cloud."""
     try:
         from deno import find_deno_bin
         trovato = find_deno_bin()
@@ -126,9 +127,15 @@ def percorso_deno() -> str:
             return str(trovato)
     except Exception:
         pass
-    cartelle = [Path(sys.executable).parent,
-                Path(sys.executable).parent / "bin",
-                Path(sys.prefix) / "bin"]
+    # Percorsi tipici su Linux / Streamlit Cloud
+    cartelle = [
+        Path(sys.executable).parent,
+        Path(sys.executable).parent / "bin",
+        Path(sys.prefix) / "bin",
+        Path.home() / ".local" / "bin",
+        Path("/home/appuser/.local/bin"),
+        Path("/usr/local/bin"),
+    ]
     for cartella in cartelle:
         candidato = cartella / "deno"
         if candidato.exists():
